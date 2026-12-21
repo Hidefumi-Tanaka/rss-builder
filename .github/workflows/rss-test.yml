@@ -1,0 +1,47 @@
+name: RSS Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'test.xml'
+      - '.github/workflows/rss-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rss-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check Python version
+        run: python3 --version
+
+      - name: Test RSS
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          tree = ET.parse("test.xml")
+          root = tree.getroot()
+
+          channel = root.find("channel")
+          items = channel.findall("item")
+
+          print("RSSタイトル:", channel.findtext("title"))
+          print("記事件数:", len(items))
+
+          for item in items:
+              print("記事:", item.findtext("title"))
+
+          if len(items) != 3:
+              raise ValueError("記事件数が正しくありません")
+
+          print("RSS TEST SUCCESS")
+          PY
